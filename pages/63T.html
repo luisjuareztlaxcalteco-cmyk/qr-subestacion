@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>63T Buchholz</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+
+    <div class="header">⚠️ Protección 63T - Buchholz</div>
+
+    <div class="container">
+
+        <h2>¿Se activó el relé Buchholz?</h2>
+
+        <button onclick="p1('alarma')">⚠️ Alarma</button>
+        <button onclick="p1('disparo')">🚨 Disparo</button>
+
+        <div id="resultado"></div>
+
+        <!-- 📊 HISTORIAL -->
+        <div id="historialBox" style="display:none; margin-top:20px;">
+            <h2>📊 Registro de intervención</h2>
+
+            <input type="date" id="fecha">
+            <input type="text" id="desc" placeholder="Describe lo realizado">
+
+            <button onclick="guardar()">Guardar</button>
+            <button onclick="borrarTodo()">Borrar todo</button>
+
+            <ul id="lista"></ul>
+        </div>
+
+        <a class="btn" href="../transformador.html">⬅ Volver</a>
+
+    </div>
+
+    <script>
+
+        const clave = "historial_63T";
+
+        function activar() {
+            document.getElementById("historialBox").style.display = "block";
+            mostrar();
+        }
+
+        // PASO 1
+        function p1(tipo) {
+            let r = document.getElementById("resultado");
+
+            if (tipo == "alarma") {
+                r.innerHTML = `
+<h3>¿Se detecta acumulación de gas?</h3>
+<button onclick="p2('si')">Sí</button>
+<button onclick="p2('no')">No</button>`;
+            }
+
+            if (tipo == "disparo") {
+                r.innerHTML = `
+<h3>¿El disparo fue inmediato y sin carga excesiva?</h3>
+<button onclick="p3('si')">Sí</button>
+<button onclick="p3('no')">No</button>`;
+            }
+        }
+
+        // 🔶 ALARMA
+
+        function p2(op) {
+            let r = document.getElementById("resultado");
+
+            if (op == "si") {
+                r.innerHTML = `
+<div class="card media">
+⚠️ FALLA INCIPIENTE<br><br>
+- Analizar gases disueltos<br>
+- Monitorear condición<br>
+- Programar mantenimiento
+</div>
+
+<h3>¿El nivel de aceite es bajo?</h3>
+<button onclick="p4('si')">Sí</button>
+<button onclick="p4('no')">No</button>`;
+            } else {
+                r.innerHTML = `
+<div class="card media">
+⚠️ POSIBLE FALLA DE SENSOR<br><br>
+- Revisar relé Buchholz<br>
+- Verificar conexiones
+</div>`;
+                activar();
+            }
+        }
+
+        function p4(op) {
+            let r = document.getElementById("resultado");
+
+            if (op == "si") {
+                r.innerHTML = `
+<div class="card critica">
+🚨 POSIBLE FUGA DE ACEITE<br><br>
+- Inspeccionar tanque<br>
+- Reparar fuga<br>
+- No operar si es crítico
+</div>`;
+            } else {
+                r.innerHTML = `
+<div class="card media">
+⚠️ Condición estable con gases<br><br>
+- Continuar monitoreo<br>
+- Tomar muestras periódicas
+</div>`;
+            }
+            activar();
+        }
+
+        // 🔴 DISPARO
+
+        function p3(op) {
+            let r = document.getElementById("resultado");
+
+            if (op == "si") {
+                r.innerHTML = `
+<div class="card critica">
+🚨 FALLA INTERNA GRAVE<br><br>
+- No reenergizar<br>
+- Aislar transformador<br>
+- Inspección inmediata
+</div>
+
+<h3>¿Se detecta daño visible?</h3>
+<button onclick="p5('si')">Sí</button>
+<button onclick="p5('no')">No</button>`;
+            } else {
+                r.innerHTML = `
+<div class="card media">
+⚠️ POSIBLE SOBRECARGA O PERTURBACIÓN<br><br>
+- Revisar condiciones de operación<br>
+- Verificar carga
+</div>`;
+                activar();
+            }
+        }
+
+        function p5(op) {
+            let r = document.getElementById("resultado");
+
+            if (op == "si") {
+                r.innerHTML = `
+<div class="card critica">
+🚨 DAÑO CONFIRMADO<br><br>
+- Mantener fuera de servicio<br>
+- Reparación mayor
+</div>`;
+            } else {
+                r.innerHTML = `
+<div class="card media">
+⚠️ Falla interna no visible<br><br>
+- Pruebas eléctricas<br>
+- Análisis de aceite
+</div>`;
+            }
+            activar();
+        }
+
+        // 📊 HISTORIAL
+
+        function guardar() {
+            let f = fecha.value, d = desc.value;
+
+            if (f == "" || d == "") {
+                alert("Llena los campos");
+                return;
+            }
+
+            let l = JSON.parse(localStorage.getItem(clave)) || [];
+            l.push({ fecha: f, desc: d });
+
+            localStorage.setItem(clave, JSON.stringify(l));
+
+            desc.value = "";
+            mostrar();
+        }
+
+        function mostrar() {
+            let l = JSON.parse(localStorage.getItem(clave)) || [];
+            lista.innerHTML = "";
+
+            l.forEach(e => {
+                lista.innerHTML += `<li>${e.fecha} - ${e.desc}</li>`;
+            });
+        }
+
+        function borrarTodo() {
+            localStorage.removeItem(clave);
+            mostrar();
+        }
+
+    </script>
+
+</body>
+<img src="../img/image.png" class="img-fondo">

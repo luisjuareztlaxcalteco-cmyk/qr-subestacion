@@ -1,0 +1,175 @@
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>63P Sobrepresión</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+
+    <div class="header">⚠️ Protección 63P - Sobrepresión</div>
+
+    <div class="container">
+
+        <h2>¿Se activó la protección de sobrepresión (63P)?</h2>
+
+        <button onclick="p1('si')">✅ Sí</button>
+        <button onclick="p1('no')">❌ No</button>
+
+        <div id="resultado"></div>
+
+        <!-- 📊 HISTORIAL -->
+        <div id="historialBox" style="display:none; margin-top:20px;">
+            <h2>📊 Registro de intervención</h2>
+
+            <input type="date" id="fecha">
+            <input type="text" id="desc" placeholder="Describe lo realizado">
+
+            <button onclick="guardar()">Guardar</button>
+            <button onclick="borrarTodo()">Borrar todo</button>
+
+            <ul id="lista"></ul>
+        </div>
+
+        <a class="btn" href="../transformador.html">⬅ Volver</a>
+
+    </div>
+
+    <script>
+
+        const clave = "historial_63P";
+
+        function activar() {
+            document.getElementById("historialBox").style.display = "block";
+            mostrar();
+        }
+
+        // PASO 1
+        function p1(op) {
+            let r = document.getElementById("resultado");
+
+            if (op == "si") {
+                r.innerHTML = `
+<h3>¿Existe evidencia de sobrepresión real? (válvula activada, deformación, fuga)</h3>
+<button onclick="p2('si')">Sí</button>
+<button onclick="p2('no')">No</button>`;
+            } else {
+                r.innerHTML = "Sistema sin activación de sobrepresión";
+            }
+        }
+
+        // PASO 2
+        function p2(op) {
+            let r = document.getElementById("resultado");
+
+            if (op == "si") {
+                r.innerHTML = `
+<div class="card critica">
+🚨 SOBREPRESIÓN REAL<br><br>
+- Reducir carga inmediatamente<br>
+- Verificar sistema de enfriamiento<br>
+- Inspeccionar válvula de alivio
+</div>
+
+<h3>¿Se detecta fuga de aceite o gas?</h3>
+<button onclick="p3('si')">Sí</button>
+<button onclick="p3('no')">No</button>`;
+            } else {
+                r.innerHTML = `
+<div class="card media">
+⚠️ POSIBLE FALLA DE SENSOR<br><br>
+- Revisar interruptor de presión<br>
+- Verificar cableado
+</div>`;
+                activar();
+            }
+        }
+
+        // PASO 3
+        function p3(op) {
+            let r = document.getElementById("resultado");
+
+            if (op == "si") {
+                r.innerHTML = `
+<div class="card critica">
+🚨 CONDICIÓN CRÍTICA<br><br>
+- Aislar transformador<br>
+- No reenergizar<br>
+- Reparación inmediata
+</div>
+
+<h3>¿Hay daño visible en el tanque?</h3>
+<button onclick="p4('si')">Sí</button>
+<button onclick="p4('no')">No</button>`;
+            } else {
+                r.innerHTML = `
+<div class="card media">
+⚠️ Sobrepresión controlada<br><br>
+- Monitorear presión<br>
+- Revisar sistema de enfriamiento
+</div>`;
+                activar();
+            }
+        }
+
+        // PASO 4
+        function p4(op) {
+            let r = document.getElementById("resultado");
+
+            if (op == "si") {
+                r.innerHTML = `
+<div class="card critica">
+🚨 DAÑO ESTRUCTURAL<br><br>
+- Mantener fuera de servicio<br>
+- Reparación mayor
+</div>`;
+            } else {
+                r.innerHTML = `
+<div class="card media">
+⚠️ Posible falla interna<br><br>
+- Realizar pruebas eléctricas<br>
+- Análisis de aceite
+</div>`;
+            }
+            activar();
+        }
+
+        // 📊 HISTORIAL
+
+        function guardar() {
+            let f = fecha.value, d = desc.value;
+
+            if (f == "" || d == "") {
+                alert("Llena los campos");
+                return;
+            }
+
+            let l = JSON.parse(localStorage.getItem(clave)) || [];
+            l.push({ fecha: f, desc: d });
+
+            localStorage.setItem(clave, JSON.stringify(l));
+
+            desc.value = "";
+            mostrar();
+        }
+
+        function mostrar() {
+            let l = JSON.parse(localStorage.getItem(clave)) || [];
+            lista.innerHTML = "";
+
+            l.forEach(e => {
+                lista.innerHTML += `<li>${e.fecha} - ${e.desc}</li>`;
+            });
+        }
+
+        function borrarTodo() {
+            localStorage.removeItem(clave);
+            mostrar();
+        }
+
+    </script>
+
+</body>
+
+</html>

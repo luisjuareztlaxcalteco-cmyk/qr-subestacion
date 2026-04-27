@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>87T Diferencial</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+
+<body>
+
+    <div class="header">⚠️ Protección 87T - Diferencial</div>
+
+    <div class="container">
+
+        <h2 id="pregunta">¿Operó la protección diferencial 87T?</h2>
+
+        <div id="botones">
+            <button onclick="p1('si')">✅ Sí</button>
+            <button onclick="p1('no')">❌ No</button>
+        </div>
+
+        <div id="resultado"></div>
+
+        <!-- 📊 HISTORIAL -->
+        <div id="historialBox" style="display:none; margin-top:20px;">
+            <h2>📊 Registro de intervención</h2>
+
+            <input type="date" id="fecha">
+            <input type="text" id="desc" placeholder="Describe lo realizado">
+
+            <button onclick="guardar()">Guardar</button>
+            <button onclick="borrarTodo()">Borrar todo</button>
+
+            <ul id="lista"></ul>
+        </div>
+
+        <a class="btn" href="../transformador.html">⬅ Volver</a>
+
+    </div>
+
+    <script>
+
+        const clave = "historial_87T";
+
+        // 🔥 ACTIVAR HISTORIAL
+        function activar() {
+            document.getElementById("historialBox").style.display = "block";
+            mostrar();
+        }
+
+        // PASO 1
+        function p1(op) {
+            let r = document.getElementById("resultado");
+
+            if (op == "si") {
+                r.innerHTML = `
+<h3>¿Hay evidencia de falla interna? (ruido, humo, fuga, olor)</h3>
+<button onclick="p2('si')">Sí</button>
+<button onclick="p2('no')">No</button>`;
+            } else {
+                r.innerHTML = "Sistema sin operación diferencial";
+            }
+        }
+
+        // PASO 2
+        function p2(op) {
+            let r = document.getElementById("resultado");
+
+            if (op == "si") {
+                r.innerHTML = `
+<div class="card critica">
+🚨 FALLA INTERNA CONFIRMADA<br><br>
+- No reenergizar<br>
+- Aislar transformador<br>
+- Inspección interna<br>
+- Notificar
+</div>`;
+                activar();
+            } else {
+                r.innerHTML = `
+<h3>¿Operaron otras protecciones?</h3>
+<button onclick="p3('si')">Sí</button>
+<button onclick="p3('no')">No</button>`;
+            }
+        }
+
+        // PASO 3
+        function p3(op) {
+            let r = document.getElementById("resultado");
+
+            if (op == "no") {
+                r.innerHTML = `
+<div class="card critica">
+🚨 Posible falla interna no detectable<br><br>
+- No energizar<br>
+- Pruebas eléctricas<br>
+- Revisar relé diferencial
+</div>`;
+                activar();
+            } else {
+                r.innerHTML = `
+<h3>¿Indican falla externa?</h3>
+<button onclick="p4('si')">Sí</button>
+<button onclick="p4('no')">No</button>`;
+            }
+        }
+
+        // PASO 4
+        function p4(op) {
+            let r = document.getElementById("resultado");
+
+            if (op == "si") {
+                r.innerHTML = `
+<div class="card media">
+⚠️ FALLA EXTERNA<br><br>
+- Revisar líneas<br>
+- Verificar cortocircuitos<br>
+- Coordinar protecciones
+</div>
+
+<h3>¿El diferencial actuó correctamente?</h3>
+<button onclick="p5('si')">Sí</button>
+<button onclick="p5('no')">No</button>`;
+            } else {
+                r.innerHTML = `
+<h3>¿El diferencial operó sin causa aparente?</h3>
+<button onclick="p6('si')">Sí</button>
+<button onclick="p6('no')">No</button>`;
+            }
+        }
+
+        // PASO 5
+        function p5(op) {
+            let r = document.getElementById("resultado");
+
+            if (op == "si") {
+                r.innerHTML = `
+<div class="card baja">
+✔ Operación correcta<br><br>
+- Se puede reenergizar con validación
+</div>`;
+            } else {
+                r.innerHTML = `
+<div class="card media">
+⚠️ Posible mala operación<br><br>
+- Revisar configuración<br>
+- Verificar TCs
+</div>`;
+            }
+            activar();
+        }
+
+        // PASO 6
+        function p6(op) {
+            let r = document.getElementById("resultado");
+
+            if (op == "si") {
+                r.innerHTML = `
+<div class="card media">
+⚠️ Error de protección<br><br>
+- Revisar ajustes<br>
+- Revisar cableado<br>
+- Revisar TCs
+</div>`;
+            } else {
+                r.innerHTML = `
+<div class="card critica">
+🚨 Condición indeterminada<br><br>
+- Mantener fuera de servicio<br>
+- Pruebas completas<br>
+- Diagnóstico profundo
+</div>`;
+            }
+            activar();
+        }
+
+        // 🔥 GUARDAR
+        function guardar() {
+            let f = fecha.value, d = desc.value;
+
+            if (f == "" || d == "") {
+                alert("Llena los campos");
+                return;
+            }
+
+            let l = JSON.parse(localStorage.getItem(clave)) || [];
+            l.push({ fecha: f, desc: d });
+
+            localStorage.setItem(clave, JSON.stringify(l));
+
+            desc.value = "";
+            mostrar();
+        }
+
+        // 🔥 MOSTRAR
+        function mostrar() {
+            let l = JSON.parse(localStorage.getItem(clave)) || [];
+            lista.innerHTML = "";
+
+            l.forEach(e => {
+                lista.innerHTML += `<li>${e.fecha} - ${e.desc}</li>`;
+            });
+        }
+
+        // 🔥 BORRAR
+        function borrarTodo() {
+            localStorage.removeItem(clave);
+            mostrar();
+        }
+
+    </script>
+
+</body>
+
+</html>
